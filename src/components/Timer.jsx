@@ -41,7 +41,7 @@ export default function Timer() {
     const h = parseInt(parts[0]) || 0;
     const m = parseInt(parts[1]) || 0;
     const s = parseInt(parts[2]) || 0;
-    if (h >= 0 && m >= 0 && s >= 0) {
+    if (h >= 0 && h <= 24 && m >= 0 && s >= 0) {
       const total = h * 3600 + 60 * m + s;
 
       setTotalSeconds(total);
@@ -59,7 +59,6 @@ export default function Timer() {
   const handleReset = () => {
     setIsRunning(false);
     setInput("00:00:00");
-    setProgressValue(0);
     setSeconds(0);
   };
 
@@ -123,7 +122,6 @@ export default function Timer() {
           <button
             onClick={() => {
               setIsRunning(!isRunning);
-              handleEdit();
             }}
             className="bg-[#4B5563] hover:bg-zinc-600 rounded-md text-white w-50 py-1"
           >
