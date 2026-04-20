@@ -46,7 +46,8 @@ export default function Timer() {
 
       setTotalSeconds(total);
       setSeconds(total);
-      setInput(formatTime(seconds));
+      setInput(formatTime(total));
+      setIsEditing(false);
     } else {
       setInput("00:00:00");
       setTotalSeconds(0);
@@ -103,6 +104,8 @@ export default function Timer() {
 
           {isEditing ? (
             <input
+              autoFocus
+              onBlur={handleEdit}
               onKeyDown={(e) => e.key === "Enter" && handleEdit()}
               className="absolute text-white font-bold text-4xl text-center focus:outline-none"
               value={input}
@@ -110,7 +113,11 @@ export default function Timer() {
             ></input>
           ) : (
             <div
-              onClick={() => setIsEditing(true)}
+              onClick={() => {
+                setIsEditing(true);
+                setIsRunning(false);
+                setInput(formatTime(seconds));
+              }}
               className="absolute text-white font-bold text-4xl"
             >
               {formatTime(seconds)}
@@ -121,6 +128,9 @@ export default function Timer() {
         <div className="flex gap-2 justify-center items-center">
           <button
             onClick={() => {
+              if(isEditing){
+                handleEdit();
+              }
               setIsRunning(!isRunning);
             }}
             className="bg-[#4B5563] hover:bg-zinc-600 rounded-md text-white w-50 py-1"
