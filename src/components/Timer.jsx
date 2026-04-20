@@ -2,29 +2,58 @@ import { useEffect, useState } from "react";
 
 export default function Timer() {
   const [seconds, setSeconds] = useState(0);
+  const [totalSeconds, setTotalSeconds] = useState(0);
   const [input, setInput] = useState("00:00:00");
   const [isRunning, setIsRunning] = useState(false);
-  const [progressValue, setProgressValue] = useState(0);
+  const [isEditing, setIsEditing] = useState(false);
 
-  const startTimer = () => {
-    setTimeout(() => {
-      let getSec = seconds;
-      let getMin = minutes;
-      let getHr = hours;
-      getSec--;
-      if (getSec == 0 && getMin == 0 && getHr == 0) {
-        return;
-      }
-      if (getSec < 0) {
-        getMin--;
-      }
-      if (getMin < 0) {
-        getHr--;
-      }
-      setHours(getHr);
-      setMinutes(getMin);
-      setSeconds(getSec);
-    }, 1000);
+  const circumference = 2 * Math.PI * 45;
+
+  useEffect(() => {
+    let interval;
+    if (isRunning && seconds > 0) {
+      interval = setInterval(() => {
+        setSeconds((prev) => prev - 1);
+      }, 1000);
+    } else if (seconds === 0) {
+      setIsRunning(false);
+      clearInterval(interval);
+    }
+    return () => clearInterval(interval);
+  }, [isRunning, seconds]);
+
+  const offset =
+    totalSeconds > 0 ? circumference * (1 - seconds / totalSeconds) : 0;
+
+  const formatTime = (secs) => {
+    const h = Math.floor(secs / 3600)
+      .toString()
+      .padStart(2, "0");
+    const m = Math.floor((secs % 3600) / 60)
+      .toString()
+      .padStart(2, "0");
+    const s = (secs % 60).toString().padStart(2, "0");
+    return `${h}:${m}:${s}`;
+  };
+
+  const handleEdit = () => {
+    const parts = input.split(":");
+    const h = parseInt(parts[0]) || 0;
+    const m = parseInt(parts[1]) || 0;
+    const s = parseInt(parts[2]) || 0;
+    if (h >= 0 && m >= 0 && s >= 0) {
+      const total = h * 3600 + 60 * m + s;
+
+      setTotalSeconds(total);
+      setSeconds(total);
+      setInput(formatTime(seconds));
+    } else {
+      setInput("00:00:00");
+      setTotalSeconds(0);
+      setSeconds(0);
+    }
+
+    setIsEditing(false);
   };
 
   const handleReset = () => {
@@ -34,16 +63,14 @@ export default function Timer() {
     setSeconds(0);
   };
 
-  const handleStart = () => {
-    startTimer();
-  };
-
-  const handlePause = () => {
-    setIsRunning(false);
-  };
-
   return (
-    <div className="bg-[#161F2F] w-screen h-screen flex justify-center items-center">
+    <div className="relative bg-[#161F2F] w-screen h-screen flex justify-center items-center">
+      <div className="absolute top-10 font-extrabold text-5xl text-amber-200  tracking-wider">
+        🕧TIMER🕧
+      </div>
+      <div className="absolute bottom-10 font-extrabold text-md text-blue-300 italic ">
+        Created by quirbyte ✨
+      </div>
       <div className="bg-[#1E293B] h-70 w-70 shadow shadow-[#131B2A] rounded-md p-3 flex flex-col">
         <div className="relative h-[85%] flex justify-center items-center">
           <svg
@@ -68,18 +95,36 @@ export default function Timer() {
               strokeWidth="6"
               fill="none"
               strokeDasharray={2 * Math.PI * 45}
-              strokeDashoffset={progressValue}
+              strokeDashoffset={offset}
               strokeLinecap="round"
               transform="rotate(-90 50 50)"
+              className="transition-all duration-1000 ease-linear"
             />
           </svg>
 
-          <div className="absolute text-white font-bold text-4xl">{input}</div>
+          {isEditing ? (
+            <input
+              onKeyDown={(e) => e.key === "Enter" && handleEdit()}
+              className="absolute text-white font-bold text-4xl text-center focus:outline-none"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            ></input>
+          ) : (
+            <div
+              onClick={() => setIsEditing(true)}
+              className="absolute text-white font-bold text-4xl"
+            >
+              {formatTime(seconds)}
+            </div>
+          )}
         </div>
 
         <div className="flex gap-2 justify-center items-center">
           <button
-            onClick={isRunning ? handlePause : handleStart}
+            onClick={() => {
+              setIsRunning(!isRunning);
+              handleEdit();
+            }}
             className="bg-[#4B5563] hover:bg-zinc-600 rounded-md text-white w-50 py-1"
           >
             {isRunning ? "Pause" : "Start"}
